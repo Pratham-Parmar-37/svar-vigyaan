@@ -91,9 +91,10 @@ class SvarWallpaperService : WallpaperService() {
 
                 paint.textSize = width * 0.020f
                 paint.color = 0xFF9EACC0.toInt()
-                val sunriseText = DateTimeFormatter.ofPattern("HH:mm").withZone(zone).format(schedule.sunrise)
-                val nextText = DateTimeFormatter.ofPattern("HH:mm").withZone(zone).format(schedule.nextSunrise)
-                canvas.drawText(tithi.displayName + " Paksha cycle  ·  Sunrise " + sunriseText + " → " + nextText, width / 2f, height * 0.300f, paint)
+                val sunriseLabel = DateTimeFormatter.ofPattern("EEE d MMM HH:mm").withZone(zone)
+                val sunriseText = "Start " + sunriseLabel.format(schedule.sunrise) +
+                    "  ·  Next " + sunriseLabel.format(schedule.nextSunrise)
+                canvas.drawText(tithi.displayName + " at sunrise  ·  " + sunriseText, width / 2f, height * 0.300f, paint)
 
                 val margin = width * 0.055f
                 val gapX = width * 0.016f
@@ -147,13 +148,7 @@ class SvarWallpaperService : WallpaperService() {
         }
 
         private fun drawMoon(canvas: Canvas, cx: Float, cy: Float, radius: Float, phase: MoonPhase, paint: Paint) {
-            paint.style = Paint.Style.FILL
-            paint.color = 0xFFE9DDBF.toInt()
-            canvas.drawCircle(cx, cy, radius, paint)
-            paint.color = 0xFF35445A.toInt()
-            val offset = (2.0 * radius * phase.illumination).toFloat()
-            val shadowCenter = if (phase.waxing) cx - offset else cx + offset
-            canvas.drawCircle(shadowCenter, cy, radius, paint)
+            MoonDrawing.draw(canvas, cx, cy, radius, phase, paint)
         }
     }
 }
