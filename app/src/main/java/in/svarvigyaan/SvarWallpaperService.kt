@@ -66,16 +66,16 @@ class SvarWallpaperService : WallpaperService() {
 
                 val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
                 paint.typeface = Typeface.create("sans-serif", Typeface.NORMAL)
-                paint.textSize = width * 0.025f
+                paint.textSize = width * 0.031f
                 paint.color = 0xFF9EACC0.toInt()
                 canvas.drawText(DateTimeFormatter.ofPattern("EEEE  ·  d MMMM yyyy").withZone(zone).format(now), width / 2f, height * 0.075f, paint)
 
-                paint.textSize = width * 0.052f
+                paint.textSize = width * 0.060f
                 paint.color = 0xFFF1EBDD.toInt()
                 canvas.drawText(DateTimeFormatter.ofPattern("HH:mm").withZone(zone).format(now), width / 2f, height * 0.145f, paint)
 
                 drawMoon(canvas, width * 0.82f, height * 0.195f, width * 0.042f, moon, paint)
-                paint.textSize = width * 0.023f
+                paint.textSize = width * 0.029f
                 paint.color = 0xFFE0C997.toInt()
                 canvas.drawText(moon.name + "  ·  " + (moon.illumination * 100).toInt() + "% illuminated", width / 2f, height * 0.205f, paint)
 
@@ -86,7 +86,7 @@ class SvarWallpaperService : WallpaperService() {
                     width / 2f, height * 0.245f, paint
                 )
 
-                paint.textSize = width * 0.020f
+                paint.textSize = width * 0.026f
                 canvas.drawText(
                     "Group " + currentTithi.groupLabel +
                         "  ·  Day " + currentTithi.number +
@@ -94,7 +94,7 @@ class SvarWallpaperService : WallpaperService() {
                     width / 2f, height * 0.278f, paint
                 )
 
-                paint.textSize = width * 0.036f
+                paint.textSize = width * 0.044f
                 paint.color = state.tatva.color
                 val nostril = if (state.swara == Swara.IDA) "Left nostril" else "Right nostril"
                 canvas.drawText(state.swara.name + "  ·  " + state.tatva.nameEnglish + "  ·  " + nostril, width / 2f, height * 0.315f, paint)
@@ -102,9 +102,9 @@ class SvarWallpaperService : WallpaperService() {
                 paint.textSize = width * 0.020f
                 paint.color = 0xFF9EACC0.toInt()
                 val sunriseLabel = DateTimeFormatter.ofPattern("EEE d MMM HH:mm:ss").withZone(zone)
-                val sunriseText = "Start " + sunriseLabel.format(schedule.sunrise) +
+                val sunriseText = "Sunrise " + sunriseLabel.format(schedule.sunrise) +
                     "  ·  Next " + sunriseLabel.format(schedule.nextSunrise)
-                canvas.drawText("Start " + sunriseText, width / 2f, height * 0.348f, paint)
+                canvas.drawText(sunriseText, width / 2f, height * 0.348f, paint)
 
                 val margin = width * 0.055f
                 val gapX = width * 0.016f
@@ -137,7 +137,7 @@ class SvarWallpaperService : WallpaperService() {
                     paint.textSize = width * 0.020f
                     canvas.drawText((index + 1).toString(), x + cellWidth / 2f, y + cellHeight * 0.29f, paint)
                     paint.typeface = Typeface.create("sans-serif", Typeface.NORMAL)
-                    paint.textSize = width * 0.018f
+                    paint.textSize = width * 0.023f
                     canvas.drawText(timeFormat.format(from), x + cellWidth / 2f, y + cellHeight * 0.57f, paint)
                     paint.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
                     paint.textSize = width * 0.020f
@@ -148,7 +148,7 @@ class SvarWallpaperService : WallpaperService() {
                 paint.textSize = width * 0.020f
                 paint.color = 0xFF9EACC0.toInt()
                 canvas.drawText("PRITHVI   ·   JALA   ·   AGNI   ·   VAYU   ·   AKASHA", width / 2f, height * 0.925f, paint)
-                paint.textSize = width * 0.017f
+                paint.textSize = width * 0.020f
                 canvas.drawText("Sunrise-anchored traditional schedule  ·  Actual airflow is not sensed", width / 2f, height * 0.950f, paint)
             } catch (_: Exception) {
                 // Keep the wallpaper surface alive if a location/date produces an unsupported sunrise.
