@@ -74,7 +74,7 @@ class MainActivity : Activity() {
         val schedule = ScheduleFactory.currentWindow(now, zone, latitude, longitude)
         val state = schedule.stateAt(now)
         val moon = PanchangCalculator.moonPhase(now)
-        val tithi = PanchangCalculator.tithiAt(schedule.sunrise)
+        val currentTithi = PanchangCalculator.tithiAt(now)
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -92,8 +92,6 @@ class MainActivity : Activity() {
                 setPadding(dp(3), dp(5), dp(3), dp(5))
             }
 
-        root.addView(text("स्वर विज्ञान", 30f, 0xFFF1EBDD.toInt(), true))
-        root.addView(text("SVAR VIGYAAN  ·  PANCHA TATVA", 11f, 0xFF9EACC0.toInt()))
         root.addView(text(DateTimeFormatter.ofPattern("EEEE  ·  d MMMM yyyy").withZone(zone).format(now), 13f, 0xFFAFBBD0.toInt()))
 
         val moonRow = LinearLayout(this).apply {
@@ -109,6 +107,7 @@ class MainActivity : Activity() {
         }
         moonInfo.addView(text(moon.name, 17f, 0xFFE7D7B1.toInt(), true))
         moonInfo.addView(text((moon.illumination * 100).toInt().toString() + "% illuminated · " + (if (moon.waxing) "Waxing" else "Waning"), 12f, 0xFF9EACC0.toInt()))
+        moonInfo.addView(text("Current Tithi · " + currentTithi.displayName, 12f, 0xFFE0C997.toInt()))
         moonRow.addView(moonInfo)
         root.addView(moonRow)
 
@@ -154,7 +153,6 @@ class MainActivity : Activity() {
         }
         root.addView(grid)
 
-        root.addView(text(tithi.displayName + " · " + (if (tithi.paksha == Paksha.SHUKLA) "Waxing" else "Waning") + " Paksha at sunrise", 12f, 0xFFE0C997.toInt()))
         val sunriseLabel = DateTimeFormatter.ofPattern("EEE d MMM · HH:mm:ss").withZone(zone)
         root.addView(text(
             "Start " + sunriseLabel.format(schedule.sunrise) +
