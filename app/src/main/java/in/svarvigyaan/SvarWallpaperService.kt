@@ -81,7 +81,11 @@ class SvarWallpaperService : WallpaperService() {
 
                 paint.textSize = width * 0.023f
                 paint.color = 0xFFE0C997.toInt()
-                canvas.drawText("Current Tithi  ·  " + currentTithi.displayName, width / 2f, height * 0.245f, paint)
+                canvas.drawText(
+                    "Current Tithi group  ·  " + currentTithi.groupLabel +
+                        "  ·  " + PanchangCalculator.firstSwara(currentTithi).name,
+                    width / 2f, height * 0.245f, paint
+                )
 
                 paint.textSize = width * 0.036f
                 paint.color = state.tatva.color

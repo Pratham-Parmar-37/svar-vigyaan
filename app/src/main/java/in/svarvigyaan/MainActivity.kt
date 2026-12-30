@@ -107,7 +107,11 @@ class MainActivity : Activity() {
         }
         moonInfo.addView(text(moon.name, 17f, 0xFFE7D7B1.toInt(), true))
         moonInfo.addView(text((moon.illumination * 100).toInt().toString() + "% illuminated · " + (if (moon.waxing) "Waxing" else "Waning"), 12f, 0xFF9EACC0.toInt()))
-        moonInfo.addView(text("Current Tithi · " + currentTithi.displayName, 12f, 0xFFE0C997.toInt()))
+        moonInfo.addView(text(
+            "Current Tithi group · " + currentTithi.groupLabel +
+                " · " + PanchangCalculator.firstSwara(currentTithi).name,
+            12f, 0xFFE0C997.toInt()
+        ))
         moonRow.addView(moonInfo)
         root.addView(moonRow)
 

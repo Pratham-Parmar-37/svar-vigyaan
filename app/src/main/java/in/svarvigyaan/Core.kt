@@ -37,6 +37,9 @@ data class TithiInfo(val paksha: Paksha, val number: Int, val elongationDegrees:
             else -> if (paksha == Paksha.SHUKLA) "Purnima" else "Amavasya"
         }
     val displayName: String get() = (if (paksha == Paksha.SHUKLA) "Shukla " else "Krishna ") + tithiName
+    val groupStart: Int get() = ((number - 1) / 3) * 3 + 1
+    val groupEnd: Int get() = (groupStart + 2).coerceAtMost(15)
+    val groupLabel: String get() = "$groupStart–$groupEnd"
 }
 
 enum class Tatva(val fraction: Double, val color: Int, val nameHindi: String, val nameEnglish: String) {
