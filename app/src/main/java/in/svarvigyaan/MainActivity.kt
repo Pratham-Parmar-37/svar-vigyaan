@@ -155,7 +155,7 @@ class MainActivity : Activity() {
         root.addView(grid)
 
         root.addView(text(tithi.displayName + " · " + (if (tithi.paksha == Paksha.SHUKLA) "Waxing" else "Waning") + " Paksha at sunrise", 12f, 0xFFE0C997.toInt()))
-        val sunriseLabel = DateTimeFormatter.ofPattern("EEE d MMM · HH:mm").withZone(zone)
+        val sunriseLabel = DateTimeFormatter.ofPattern("EEE d MMM · HH:mm:ss").withZone(zone)
         root.addView(text(
             "Start " + sunriseLabel.format(schedule.sunrise) +
                 "\nNext " + sunriseLabel.format(schedule.nextSunrise),

@@ -91,7 +91,7 @@ class SvarWallpaperService : WallpaperService() {
 
                 paint.textSize = width * 0.020f
                 paint.color = 0xFF9EACC0.toInt()
-                val sunriseLabel = DateTimeFormatter.ofPattern("EEE d MMM HH:mm").withZone(zone)
+                val sunriseLabel = DateTimeFormatter.ofPattern("EEE d MMM HH:mm:ss").withZone(zone)
                 val sunriseText = "Start " + sunriseLabel.format(schedule.sunrise) +
                     "  ·  Next " + sunriseLabel.format(schedule.nextSunrise)
                 canvas.drawText(tithi.displayName + " at sunrise  ·  " + sunriseText, width / 2f, height * 0.300f, paint)

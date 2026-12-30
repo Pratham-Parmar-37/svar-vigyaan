@@ -95,9 +95,17 @@ object SunriseCalculator {
         val hourAngle = (360.0 - Math.toDegrees(acos(cosHourAngle))) / 15.0
         val localMeanTime = hourAngle + rightAscension - 0.06571 * approximateTime - 6.622
         val utcHours = ((localMeanTime - longitudeHour) % 24.0 + 24.0) % 24.0
-        return date.atStartOfDay().toInstant(ZoneOffset.UTC)
-            .plusNanos((utcHours * 3_600_000_000_000.0).toLong())
-            .atZone(ZoneOffset.UTC).withZoneSameInstant(zone).toInstant()
+        val utcNanos = (utcHours * 3_600_000_000_000.0).toLong()
+        val utcTime = java.time.LocalTime.ofNanoOfDay(
+            utcNanos.coerceIn(0L, 86_399_999_999_999L)
+        )
+        // UTC sunrise can fall on the previous UTC date for eastern time zones.
+        // Select the UTC calendar date that maps back to the requested local date.
+        val candidates = listOf(date.minusDays(1), date, date.plusDays(1)).map { utcDate ->
+            utcDate.atTime(utcTime).toInstant(ZoneOffset.UTC)
+        }
+        return candidates.firstOrNull { it.atZone(zone).toLocalDate() == date }
+            ?: throw IllegalStateException("Could not map sunrise to the requested local date.")
     }
 
     private fun normalizeDegrees(value: Double): Double = ((value % 360.0) + 360.0) % 360.0
