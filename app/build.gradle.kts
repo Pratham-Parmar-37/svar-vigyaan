@@ -4,10 +4,10 @@ plugins {
 }
 
 android {
-    namespace = "in.svarvigyaan"
+    namespace = "com.pratham.svarvigyaan"
     compileSdk = 35
     defaultConfig {
-        applicationId = "in.svarvigyaan"
+        applicationId = "com.pratham.svarvigyaan"
         minSdk = 26
         targetSdk = 35
         versionCode = 1

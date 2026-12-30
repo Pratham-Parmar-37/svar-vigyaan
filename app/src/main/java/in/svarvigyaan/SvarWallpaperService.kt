@@ -1,4 +1,4 @@
-package in.svarvigyaan
+package com.pratham.svarvigyaan
 
 import android.graphics.Canvas
 import android.graphics.Paint

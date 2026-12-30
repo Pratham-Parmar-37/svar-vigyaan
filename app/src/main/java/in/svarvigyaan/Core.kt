@@ -1,4 +1,4 @@
-package in.svarvigyaan
+package com.pratham.svarvigyaan
 
 import java.time.Duration
 import java.time.Instant
@@ -92,7 +92,7 @@ object SunriseCalculator {
         val hourAngle = (360.0 - Math.toDegrees(acos(cosHourAngle))) / 15.0
         val localMeanTime = hourAngle + rightAscension - 0.06571 * approximateTime - 6.622
         val utcHours = ((localMeanTime - longitudeHour) % 24.0 + 24.0) % 24.0
-        return date.atStartOfDay(ZoneOffset.UTC)
+        return date.atStartOfDay().toInstant(ZoneOffset.UTC)
             .plusNanos((utcHours * 3_600_000_000_000.0).toLong())
             .atZone(ZoneOffset.UTC).withZoneSameInstant(zone).toInstant()
     }
