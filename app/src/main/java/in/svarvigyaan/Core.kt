@@ -18,7 +18,25 @@ enum class Swara { IDA, PINGALA }
 enum class Paksha { SHUKLA, KRISHNA }
 
 data class TithiInfo(val paksha: Paksha, val number: Int, val elongationDegrees: Double) {
-    val displayName: String get() = (if (paksha == Paksha.SHUKLA) "Shukla " else "Krishna ") + number
+    private val tithiName: String
+        get() = when (number) {
+            1 -> "Pratipada"
+            2 -> "Dwitiya"
+            3 -> "Tritiya"
+            4 -> "Chaturthi"
+            5 -> "Panchami"
+            6 -> "Shashthi"
+            7 -> "Saptami"
+            8 -> "Ashtami"
+            9 -> "Navami"
+            10 -> "Dashami"
+            11 -> "Ekadashi"
+            12 -> "Dwadashi"
+            13 -> "Trayodashi"
+            14 -> "Chaturdashi"
+            else -> if (paksha == Paksha.SHUKLA) "Purnima" else "Amavasya"
+        }
+    val displayName: String get() = (if (paksha == Paksha.SHUKLA) "Shukla " else "Krishna ") + tithiName
 }
 
 enum class Tatva(val fraction: Double, val color: Int, val nameHindi: String, val nameEnglish: String) {
