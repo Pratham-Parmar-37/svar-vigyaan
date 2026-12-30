@@ -5,7 +5,7 @@ Native Android app and live wallpaper for a sunrise-aligned Swara and Pancha Tat
 ## Implemented
 - Calculates local apparent sunrise and the following sunrise on-device.
 - Divides that solar-day interval into 60 normalized Ghatis and 24 equal 2.5-Ghati Swara cells.
-- Uses the agreed Tatva sequence and proportions: Akasha 4/60, Vayu 8/60, Agni 12/60, Jala 16/60, Prithvi 20/60 of each Swara period.
+- Uses the agreed Tatva sequence and proportions: Prithvi 20/60, Jala 16/60, Agni 12/60, Vayu 8/60, Akasha 4/60 of each Swara period.
 - Calculates a low-precision geocentric Sun/Moon elongation, indicative Tithi/Paksha and illuminated fraction.
 - Applies the user's three-Tithi Ida/Pingala alternation at the Tithi prevailing at sunrise.
 - Displays the active Swara, Tatva, moon phase and a 4×6 live wallpaper grid.

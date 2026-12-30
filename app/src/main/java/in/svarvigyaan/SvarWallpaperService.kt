@@ -147,7 +147,7 @@ class SvarWallpaperService : WallpaperService() {
                 paint.typeface = Typeface.create("sans-serif", Typeface.NORMAL)
                 paint.textSize = width * 0.020f
                 paint.color = 0xFF9EACC0.toInt()
-                canvas.drawText("AKASHA   ·   VAYU   ·   AGNI   ·   JALA   ·   PRITHVI", width / 2f, height * 0.925f, paint)
+                canvas.drawText("PRITHVI   ·   JALA   ·   AGNI   ·   VAYU   ·   AKASHA", width / 2f, height * 0.925f, paint)
                 paint.textSize = width * 0.017f
                 canvas.drawText("Sunrise-anchored traditional schedule  ·  Actual airflow is not sensed", width / 2f, height * 0.950f, paint)
             } catch (_: Exception) {

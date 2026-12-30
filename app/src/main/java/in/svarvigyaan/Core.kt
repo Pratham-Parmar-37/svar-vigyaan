@@ -44,12 +44,12 @@ data class TithiInfo(val paksha: Paksha, val number: Int, val elongationDegrees:
 }
 
 enum class Tatva(val fraction: Double, val color: Int, val nameHindi: String, val nameEnglish: String) {
-    // Ordered from the shortest to the longest share of each Swara period.
-    AKASHA(4.0 / 60.0, 0xFFAB94D4.toInt(), "आकाश", "Akasha"),
-    VAYU(8.0 / 60.0, 0xFF82B9C8.toInt(), "वायु", "Vayu"),
-    AGNI(12.0 / 60.0, 0xFFE58A58.toInt(), "अग्नि", "Agni"),
+    // Traditional sequence: longest share first, shortest share last.
+    PRITHVI(20.0 / 60.0, 0xFFD6B36A.toInt(), "पृथ्वी", "Prithvi"),
     JALA(16.0 / 60.0, 0xFF6EA7DA.toInt(), "जल", "Jala"),
-    PRITHVI(20.0 / 60.0, 0xFFD6B36A.toInt(), "पृथ्वी", "Prithvi")
+    AGNI(12.0 / 60.0, 0xFFE58A58.toInt(), "अग्नि", "Agni"),
+    VAYU(8.0 / 60.0, 0xFF82B9C8.toInt(), "वायु", "Vayu"),
+    AKASHA(4.0 / 60.0, 0xFFAB94D4.toInt(), "आकाश", "Akasha")
 }
 
 data class MoonPhase(val name: String, val illumination: Double, val elongationDegrees: Double, val waxing: Boolean)
