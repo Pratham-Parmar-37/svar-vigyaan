@@ -99,19 +99,26 @@ class SvarWallpaperService : WallpaperService() {
                 val nostril = if (state.swara == Swara.IDA) "Left nostril" else "Right nostril"
                 canvas.drawText(state.swara.name + "  ·  " + state.tatva.nameEnglish + "  ·  " + nostril, width / 2f, height * 0.315f, paint)
 
+                // Show the end of the currently active Tatva, matching the app preview.
+                paint.textSize = width * 0.027f
+                paint.color = 0xFFB8C5D6.toInt()
+                val tatvaChangeTime = DateTimeFormatter.ofPattern("HH:mm:ss").withZone(zone)
+                    .format(state.tatvaEndsAt)
+                canvas.drawText("Tatva changes at " + tatvaChangeTime, width / 2f, height * 0.348f, paint)
+
                 paint.textSize = width * 0.024f
                 paint.color = 0xFF9EACC0.toInt()
                 val sunriseLabel = DateTimeFormatter.ofPattern("EEE d MMM HH:mm:ss").withZone(zone)
                 val sunriseText = "Sunrise " + sunriseLabel.format(schedule.sunrise) +
                     "  ·  Next " + sunriseLabel.format(schedule.nextSunrise)
-                canvas.drawText(sunriseText, width / 2f, height * 0.348f, paint)
+                canvas.drawText(sunriseText, width / 2f, height * 0.372f, paint)
 
                 val margin = width * 0.055f
                 val gapX = width * 0.016f
-                val gapY = height * 0.012f
-                val cellTop = height * 0.375f
+                val gapY = height * 0.009f
+                val cellTop = height * 0.395f
                 val cellWidth = (width - 2f * margin - 3f * gapX) / 4f
-                val cellHeight = height * 0.078f
+                val cellHeight = height * 0.073f
                 val timeFormat = DateTimeFormatter.ofPattern("HH:mm").withZone(zone)
 
                 repeat(24) { index ->
