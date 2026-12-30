@@ -1,0 +1,159 @@
+package in.svarvigyaan
+
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.RectF
+import android.graphics.Typeface
+import android.service.wallpaper.WallpaperService
+import android.view.SurfaceHolder
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+
+class SvarWallpaperService : WallpaperService() {
+    override fun onCreateEngine(): Engine = SvarEngine()
+
+    inner class SvarEngine : Engine() {
+        private var visible = false
+        private val handler = android.os.Handler(android.os.Looper.getMainLooper())
+        private val refreshTask = object : Runnable {
+            override fun run() {
+                drawFrame()
+                if (visible) handler.postDelayed(this, 60_000L)
+            }
+        }
+
+        override fun onVisibilityChanged(isVisible: Boolean) {
+            visible = isVisible
+            handler.removeCallbacks(refreshTask)
+            if (isVisible) handler.post(refreshTask)
+        }
+
+        override fun onSurfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
+            super.onSurfaceChanged(holder, format, width, height)
+            drawFrame()
+        }
+
+        override fun onSurfaceDestroyed(holder: SurfaceHolder) {
+            visible = false
+            handler.removeCallbacks(refreshTask)
+            super.onSurfaceDestroyed(holder)
+        }
+
+        override fun onDestroy() {
+            visible = false
+            handler.removeCallbacks(refreshTask)
+            super.onDestroy()
+        }
+
+        private fun drawFrame() {
+            var canvas: Canvas? = null
+            try {
+                canvas = surfaceHolder.lockCanvas() ?: return
+                val width = canvas.width.toFloat()
+                val height = canvas.height.toFloat()
+                canvas.drawColor(0xFF101A2B.toInt())
+
+                val zone = ZoneId.systemDefault()
+                val now = Instant.now()
+                val prefs = getSharedPreferences("svar_location", MODE_PRIVATE)
+                val latitude = prefs.getFloat("latitude", 19.0760f).toDouble()
+                val longitude = prefs.getFloat("longitude", 72.8777f).toDouble()
+                val schedule = ScheduleFactory.currentWindow(now, zone, latitude, longitude)
+                val state = schedule.stateAt(now)
+                val moon = PanchangCalculator.moonPhase(now)
+                val tithi = PanchangCalculator.tithiAt(schedule.sunrise)
+
+                val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
+                paint.typeface = Typeface.create("serif", Typeface.NORMAL)
+                paint.color = 0xFFF1EBDD.toInt()
+                paint.textSize = width * 0.070f
+                canvas.drawText("स्वर विज्ञान", width / 2f, height * 0.075f, paint)
+
+                paint.typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+                paint.textSize = width * 0.024f
+                paint.color = 0xFF9EACC0.toInt()
+                canvas.drawText("SVAR VIGYAAN  ·  PANCHA TATVA", width / 2f, height * 0.105f, paint)
+
+                paint.textSize = width * 0.050f
+                paint.color = 0xFFF1EBDD.toInt()
+                canvas.drawText(DateTimeFormatter.ofPattern("HH:mm").withZone(zone).format(now), width / 2f, height * 0.165f, paint)
+
+                drawMoon(canvas, width * 0.82f, height * 0.185f, width * 0.042f, moon, paint)
+                paint.textSize = width * 0.023f
+                paint.color = 0xFFE0C997.toInt()
+                canvas.drawText(moon.name + "  ·  " + (moon.illumination * 100).toInt() + "% illuminated", width / 2f, height * 0.205f, paint)
+
+                paint.textSize = width * 0.036f
+                paint.color = state.tatva.color
+                val nostril = if (state.swara == Swara.IDA) "Left nostril" else "Right nostril"
+                canvas.drawText(state.swara.name + "  ·  " + state.tatva.nameEnglish + "  ·  " + nostril, width / 2f, height * 0.265f, paint)
+
+                paint.textSize = width * 0.020f
+                paint.color = 0xFF9EACC0.toInt()
+                val sunriseText = DateTimeFormatter.ofPattern("HH:mm").withZone(zone).format(schedule.sunrise)
+                val nextText = DateTimeFormatter.ofPattern("HH:mm").withZone(zone).format(schedule.nextSunrise)
+                canvas.drawText(tithi.displayName + " Paksha cycle  ·  Sunrise " + sunriseText + " → " + nextText, width / 2f, height * 0.300f, paint)
+
+                val margin = width * 0.055f
+                val gapX = width * 0.016f
+                val gapY = height * 0.012f
+                val cellTop = height * 0.325f
+                val cellWidth = (width - 2f * margin - 3f * gapX) / 4f
+                val cellHeight = height * 0.078f
+                val timeFormat = DateTimeFormatter.ofPattern("HH:mm").withZone(zone)
+
+                repeat(24) { index ->
+                    val x = margin + (index % 4) * (cellWidth + gapX)
+                    val y = cellTop + (index / 4) * (cellHeight + gapY)
+                    val swara = if (index % 2 == 0) schedule.firstSwara else SolarWindow.opposite(schedule.firstSwara)
+                    val active = index == state.cellIndex
+                    val from = schedule.sunrise.plusMillis((index * schedule.swaraMillis).toLong())
+                    val rect = RectF(x, y, x + cellWidth, y + cellHeight)
+
+                    paint.color = if (active) state.tatva.color else if (swara == Swara.IDA) 0xFF243A50.toInt() else 0xFF3B3040.toInt()
+                    canvas.drawRoundRect(rect, width * 0.016f, width * 0.016f, paint)
+                    if (active) {
+                        paint.style = Paint.Style.STROKE
+                        paint.strokeWidth = width * 0.004f
+                        paint.color = 0xFFFFE6A8.toInt()
+                        canvas.drawRoundRect(rect, width * 0.016f, width * 0.016f, paint)
+                        paint.style = Paint.Style.FILL
+                    }
+
+                    paint.color = if (active) 0xFF101A2B.toInt() else 0xFFE4E8EF.toInt()
+                    paint.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                    paint.textSize = width * 0.020f
+                    canvas.drawText((index + 1).toString(), x + cellWidth / 2f, y + cellHeight * 0.29f, paint)
+                    paint.typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+                    paint.textSize = width * 0.018f
+                    canvas.drawText(timeFormat.format(from), x + cellWidth / 2f, y + cellHeight * 0.57f, paint)
+                    paint.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                    paint.textSize = width * 0.020f
+                    canvas.drawText(if (swara == Swara.IDA) "IDA" else "PINGALA", x + cellWidth / 2f, y + cellHeight * 0.82f, paint)
+                }
+
+                paint.typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+                paint.textSize = width * 0.020f
+                paint.color = 0xFF9EACC0.toInt()
+                canvas.drawText("VAYU   ·   AGNI   ·   PRITHVI   ·   JALA   ·   AKASHA", width / 2f, height * 0.905f, paint)
+                paint.textSize = width * 0.017f
+                canvas.drawText("Sunrise-anchored traditional schedule  ·  Actual airflow is not sensed", width / 2f, height * 0.935f, paint)
+            } catch (_: Exception) {
+                // Keep the wallpaper surface alive if a location/date produces an unsupported sunrise.
+            } finally {
+                if (canvas != null) surfaceHolder.unlockCanvasAndPost(canvas)
+            }
+        }
+
+        private fun drawMoon(canvas: Canvas, cx: Float, cy: Float, radius: Float, phase: MoonPhase, paint: Paint) {
+            paint.style = Paint.Style.FILL
+            paint.color = 0xFFE9DDBF.toInt()
+            canvas.drawCircle(cx, cy, radius, paint)
+            paint.color = 0xFF35445A.toInt()
+            val offset = (2.0 * radius * phase.illumination).toFloat()
+            val shadowCenter = if (phase.waxing) cx - offset else cx + offset
+            canvas.drawCircle(shadowCenter, cy, radius, paint)
+        }
+    }
+}
