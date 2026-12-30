@@ -16,3 +16,5 @@ GitHub Actions builds a debug APK on pushes to `main` and on manual dispatch. Th
 
 ## Accuracy notes
 This is an initial functional prototype, not an authoritative Panchang. Sunrise is a NOAA-style apparent-horizon approximation. The Moon position uses a compact low-precision orbital model, so Tithi transitions near boundaries and exact phase timestamps can differ from a full ephemeris or a chosen Panchang ayanamsha/convention. The Tithi/Paksha mapping reflects the project's agreed three-Tithi rule, not a measurement of the user's actual nasal airflow. Live wallpaper refreshes while visible on a minute cadence.
+
+Build workflow is defined in `.github/workflows/android.yml`; each new push to `main` runs the Android build and publishes a downloadable workflow artifact.
