@@ -1,5 +1,8 @@
 package com.pratham.svarvigyaan
 
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Path
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -184,5 +187,43 @@ object ScheduleFactory {
         val end = SunriseCalculator.sunrise(scheduleDate.plusDays(1), latitude, longitude, zone)
         val tithi = PanchangCalculator.tithiAt(start)
         return SolarWindow(scheduleDate, start, end, PanchangCalculator.firstSwara(tithi))
+    }
+}
+
+
+/** Draws one clipped lunar disc. The shadow is clipped to the moon boundary,
+ * so the terminator can never appear as a second overlapping circle. */
+object MoonDrawing {
+    fun draw(canvas: Canvas, cx: Float, cy: Float, radius: Float, phase: MoonPhase, paint: Paint) {
+        val illumination = phase.illumination.coerceIn(0.0, 1.0)
+        val separation = shadowSeparationFor(illumination) * radius
+        val shadowX = if (phase.waxing) cx - separation else cx + separation
+        val clip = Path().apply { addCircle(cx, cy, radius, Path.Direction.CW) }
+        val saveCount = canvas.save()
+        canvas.clipPath(clip)
+        paint.style = Paint.Style.FILL
+        paint.color = 0xFFE9DDBF.toInt()
+        canvas.drawCircle(cx, cy, radius, paint)
+        paint.color = 0xFF35445A.toInt()
+        canvas.drawCircle(shadowX, cy, radius, paint)
+        canvas.restoreToCount(saveCount)
+    }
+
+    // For two equal circles, find the shadow-disc offset whose exposed area
+    // matches the astronomical illuminated fraction.
+    private fun shadowSeparationFor(visibleFraction: Double): Float {
+        if (visibleFraction <= 0.0001) return 0f
+        if (visibleFraction >= 0.9999) return 2f
+        var low = 0.0
+        var high = 2.0
+        repeat(48) {
+            val distance = (low + high) / 2.0
+            val halfDistance = distance / 2.0
+            val overlap = (2.0 * kotlin.math.acos(halfDistance) -
+                0.5 * distance * kotlin.math.sqrt(4.0 - distance * distance)) / Math.PI
+            val exposed = 1.0 - overlap
+            if (exposed < visibleFraction) low = distance else high = distance
+        }
+        return ((low + high) / 2.0).toFloat()
     }
 }
