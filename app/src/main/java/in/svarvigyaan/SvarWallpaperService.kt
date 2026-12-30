@@ -62,44 +62,43 @@ class SvarWallpaperService : WallpaperService() {
                 val schedule = ScheduleFactory.currentWindow(now, zone, latitude, longitude)
                 val state = schedule.stateAt(now)
                 val moon = PanchangCalculator.moonPhase(now)
-                val tithi = PanchangCalculator.tithiAt(schedule.sunrise)
+                val currentTithi = PanchangCalculator.tithiAt(now)
 
                 val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
-                paint.typeface = Typeface.create("serif", Typeface.NORMAL)
-                paint.color = 0xFFF1EBDD.toInt()
-                paint.textSize = width * 0.070f
-                canvas.drawText("स्वर विज्ञान", width / 2f, height * 0.075f, paint)
-
                 paint.typeface = Typeface.create("sans-serif", Typeface.NORMAL)
-                paint.textSize = width * 0.024f
+                paint.textSize = width * 0.025f
                 paint.color = 0xFF9EACC0.toInt()
-                canvas.drawText("SVAR VIGYAAN  ·  PANCHA TATVA", width / 2f, height * 0.105f, paint)
+                canvas.drawText(DateTimeFormatter.ofPattern("EEEE  ·  d MMMM yyyy").withZone(zone).format(now), width / 2f, height * 0.075f, paint)
 
-                paint.textSize = width * 0.050f
+                paint.textSize = width * 0.052f
                 paint.color = 0xFFF1EBDD.toInt()
-                canvas.drawText(DateTimeFormatter.ofPattern("HH:mm").withZone(zone).format(now), width / 2f, height * 0.165f, paint)
+                canvas.drawText(DateTimeFormatter.ofPattern("HH:mm").withZone(zone).format(now), width / 2f, height * 0.145f, paint)
 
-                drawMoon(canvas, width * 0.82f, height * 0.185f, width * 0.042f, moon, paint)
+                drawMoon(canvas, width * 0.82f, height * 0.195f, width * 0.042f, moon, paint)
                 paint.textSize = width * 0.023f
                 paint.color = 0xFFE0C997.toInt()
                 canvas.drawText(moon.name + "  ·  " + (moon.illumination * 100).toInt() + "% illuminated", width / 2f, height * 0.205f, paint)
 
+                paint.textSize = width * 0.023f
+                paint.color = 0xFFE0C997.toInt()
+                canvas.drawText("Current Tithi  ·  " + currentTithi.displayName, width / 2f, height * 0.245f, paint)
+
                 paint.textSize = width * 0.036f
                 paint.color = state.tatva.color
                 val nostril = if (state.swara == Swara.IDA) "Left nostril" else "Right nostril"
-                canvas.drawText(state.swara.name + "  ·  " + state.tatva.nameEnglish + "  ·  " + nostril, width / 2f, height * 0.265f, paint)
+                canvas.drawText(state.swara.name + "  ·  " + state.tatva.nameEnglish + "  ·  " + nostril, width / 2f, height * 0.300f, paint)
 
                 paint.textSize = width * 0.020f
                 paint.color = 0xFF9EACC0.toInt()
                 val sunriseLabel = DateTimeFormatter.ofPattern("EEE d MMM HH:mm:ss").withZone(zone)
                 val sunriseText = "Start " + sunriseLabel.format(schedule.sunrise) +
                     "  ·  Next " + sunriseLabel.format(schedule.nextSunrise)
-                canvas.drawText(tithi.displayName + " at sunrise  ·  " + sunriseText, width / 2f, height * 0.300f, paint)
+                canvas.drawText("Start " + sunriseText, width / 2f, height * 0.335f, paint)
 
                 val margin = width * 0.055f
                 val gapX = width * 0.016f
                 val gapY = height * 0.012f
-                val cellTop = height * 0.325f
+                val cellTop = height * 0.365f
                 val cellWidth = (width - 2f * margin - 3f * gapX) / 4f
                 val cellHeight = height * 0.078f
                 val timeFormat = DateTimeFormatter.ofPattern("HH:mm").withZone(zone)
@@ -137,9 +136,9 @@ class SvarWallpaperService : WallpaperService() {
                 paint.typeface = Typeface.create("sans-serif", Typeface.NORMAL)
                 paint.textSize = width * 0.020f
                 paint.color = 0xFF9EACC0.toInt()
-                canvas.drawText("VAYU   ·   AGNI   ·   PRITHVI   ·   JALA   ·   AKASHA", width / 2f, height * 0.905f, paint)
+                canvas.drawText("VAYU   ·   AGNI   ·   PRITHVI   ·   JALA   ·   AKASHA", width / 2f, height * 0.925f, paint)
                 paint.textSize = width * 0.017f
-                canvas.drawText("Sunrise-anchored traditional schedule  ·  Actual airflow is not sensed", width / 2f, height * 0.935f, paint)
+                canvas.drawText("Sunrise-anchored traditional schedule  ·  Actual airflow is not sensed", width / 2f, height * 0.950f, paint)
             } catch (_: Exception) {
                 // Keep the wallpaper surface alive if a location/date produces an unsupported sunrise.
             } finally {
