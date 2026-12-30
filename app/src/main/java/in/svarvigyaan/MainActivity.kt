@@ -125,7 +125,6 @@ class MainActivity : Activity() {
         root.addView(stateCard, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8); bottomMargin = dp(12) })
 
         root.addView(text("24 sunrise-aligned Swara periods", 16f, 0xFFE9E5DC.toInt(), true))
-        root.addView(text("Starts at sunrise · each cell is 2.5 normalized Ghatis", 11f, 0xFF9EACC0.toInt()))
         val grid = GridLayout(this).apply { columnCount = 4; rowCount = 6 }
         repeat(24) { index ->
             val swara = if (index % 2 == 0) schedule.firstSwara else SolarWindow.opposite(schedule.firstSwara)
@@ -156,30 +155,43 @@ class MainActivity : Activity() {
         root.addView(grid)
 
         root.addView(text(tithi.displayName + " · " + (if (tithi.paksha == Paksha.SHUKLA) "Waxing" else "Waning") + " Paksha at sunrise", 12f, 0xFFE0C997.toInt()))
+        val sunriseLabel = DateTimeFormatter.ofPattern("EEE d MMM · HH:mm").withZone(zone)
         root.addView(text(
-            "Sunrise " + DateTimeFormatter.ofPattern("HH:mm").withZone(zone).format(schedule.sunrise) +
-                " → " + DateTimeFormatter.ofPattern("HH:mm").withZone(zone).format(schedule.nextSunrise),
-            12f, 0xFF9EACC0.toInt()
+            "Start " + sunriseLabel.format(schedule.sunrise) +
+                "\nNext " + sunriseLabel.format(schedule.nextSunrise),
+            11f, 0xFF9EACC0.toInt()
         ))
         root.addView(text(locationSource + " · " + String.format("%.3f, %.3f", latitude, longitude), 10f, 0xFF8191A8.toInt()))
 
         val buttons = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; setPadding(0, dp(12), 0, 0) }
         buttons.addView(Button(this).apply {
-            text = "Refresh location"
+            text = "Update location"
+            textSize = 11f
+            isAllCaps = false
+            isSingleLine = true
+            maxLines = 1
+            minWidth = 0
+            setPadding(dp(4), 0, dp(4), 0)
             setOnClickListener {
                 if (hasLocationPermission()) { refreshLocationFromDevice(); render() }
                 else requestPermissions(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION), requestLocationCode)
             }
-        }, LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginEnd = dp(5) })
+        }, LinearLayout.LayoutParams(0, dp(56), 1f).apply { marginEnd = dp(5) })
         buttons.addView(Button(this).apply {
             text = "Set wallpaper"
+            textSize = 11f
+            isAllCaps = false
+            isSingleLine = true
+            maxLines = 1
+            minWidth = 0
+            setPadding(dp(4), 0, dp(4), 0)
             setOnClickListener {
                 val intent = Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER).apply {
                     putExtra(WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT, ComponentName(this@MainActivity, SvarWallpaperService::class.java))
                 }
                 startActivity(intent)
             }
-        }, LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginStart = dp(5) })
+        }, LinearLayout.LayoutParams(0, dp(56), 1f).apply { marginStart = dp(5) })
         root.addView(buttons)
         root.addView(text("Indicative traditional schedule · actual nostril airflow is not measured.", 10f, 0xFF8191A8.toInt()))
         setContentView(ScrollView(this).apply { addView(root) })
@@ -202,11 +214,6 @@ private class MoonGlyphView(context: android.content.Context, private val phase:
         val r = minOf(width, height) * 0.43f
         val cx = width / 2f
         val cy = height / 2f
-        paint.color = 0xFFE9DDBF.toInt()
-        canvas.drawCircle(cx, cy, r, paint)
-        paint.color = 0xFF35445A.toInt()
-        val offset = (2.0 * r * phase.illumination).toFloat()
-        val shadowX = if (phase.waxing) cx - offset else cx + offset
-        canvas.drawCircle(shadowX, cy, r, paint)
+        MoonDrawing.draw(canvas, cx, cy, r, phase, paint)
     }
 }
