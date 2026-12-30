@@ -82,27 +82,34 @@ class SvarWallpaperService : WallpaperService() {
                 paint.textSize = width * 0.023f
                 paint.color = 0xFFE0C997.toInt()
                 canvas.drawText(
-                    "Current Tithi group  ·  " + currentTithi.groupLabel +
-                        "  ·  " + PanchangCalculator.firstSwara(currentTithi).name,
+                    "Current Tithi  ·  " + currentTithi.displayName,
                     width / 2f, height * 0.245f, paint
+                )
+
+                paint.textSize = width * 0.020f
+                canvas.drawText(
+                    "Group " + currentTithi.groupLabel +
+                        "  ·  Day " + currentTithi.number +
+                        "  ·  " + PanchangCalculator.firstSwara(currentTithi).name,
+                    width / 2f, height * 0.278f, paint
                 )
 
                 paint.textSize = width * 0.036f
                 paint.color = state.tatva.color
                 val nostril = if (state.swara == Swara.IDA) "Left nostril" else "Right nostril"
-                canvas.drawText(state.swara.name + "  ·  " + state.tatva.nameEnglish + "  ·  " + nostril, width / 2f, height * 0.300f, paint)
+                canvas.drawText(state.swara.name + "  ·  " + state.tatva.nameEnglish + "  ·  " + nostril, width / 2f, height * 0.315f, paint)
 
                 paint.textSize = width * 0.020f
                 paint.color = 0xFF9EACC0.toInt()
                 val sunriseLabel = DateTimeFormatter.ofPattern("EEE d MMM HH:mm:ss").withZone(zone)
                 val sunriseText = "Start " + sunriseLabel.format(schedule.sunrise) +
                     "  ·  Next " + sunriseLabel.format(schedule.nextSunrise)
-                canvas.drawText("Start " + sunriseText, width / 2f, height * 0.335f, paint)
+                canvas.drawText("Start " + sunriseText, width / 2f, height * 0.348f, paint)
 
                 val margin = width * 0.055f
                 val gapX = width * 0.016f
                 val gapY = height * 0.012f
-                val cellTop = height * 0.365f
+                val cellTop = height * 0.375f
                 val cellWidth = (width - 2f * margin - 3f * gapX) / 4f
                 val cellHeight = height * 0.078f
                 val timeFormat = DateTimeFormatter.ofPattern("HH:mm").withZone(zone)

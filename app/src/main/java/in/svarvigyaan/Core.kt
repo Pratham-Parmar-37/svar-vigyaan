@@ -40,6 +40,7 @@ data class TithiInfo(val paksha: Paksha, val number: Int, val elongationDegrees:
     val groupStart: Int get() = ((number - 1) / 3) * 3 + 1
     val groupEnd: Int get() = (groupStart + 2).coerceAtMost(15)
     val groupLabel: String get() = "$groupStart–$groupEnd"
+    val dayInGroup: Int get() = number - groupStart + 1
 }
 
 enum class Tatva(val fraction: Double, val color: Int, val nameHindi: String, val nameEnglish: String) {
